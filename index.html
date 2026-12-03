@@ -14,14 +14,14 @@
   :root {
     --bg: #f4f1ea; --card: #ffffff; --ink: #1d1c1a; --muted: #6b675f;
     --line: #e2ddd2; --accent: #b4561f; --accent-ink: #ffffff;
-    --good: #2f7a3e; --warn: #b4561f; --field: #faf8f4; --shim: #3a78b5;
+    --good: #2f7a3e; --warn: #b4561f; --field: #faf8f4; --shim: #3a78b5; --block: #d9b98a;
     --radius: 14px;
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #1b1a18; --card: #262522; --ink: #f1eee8; --muted: #a39e94;
       --line: #3a3834; --accent: #e07a3c; --accent-ink: #1b1a18;
-      --good: #6cc47e; --warn: #e07a3c; --field: #1f1e1b; --shim: #6ea8e0;
+      --good: #6cc47e; --warn: #e07a3c; --field: #1f1e1b; --shim: #6ea8e0; --block: #8a6a3f;
     }
   }
   * { box-sizing: border-box; }
@@ -115,6 +115,18 @@
   .strip-fig.focus-l .fig-a, .strip-fig.focus-l .fig-b { opacity: .25; }
   .strip-fig.focus-a .fig-a *, .strip-fig.focus-b .fig-b *, .strip-fig.focus-l .fig-l * { stroke: var(--accent); fill: var(--accent); }
   .strip-fig.focus-a .fig-a .fig-mark, .strip-fig.focus-b .fig-b .fig-mark { stroke-width: 2.2; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; margin: 8px 0 0; padding: 0; list-style: none; font-size: 12px; color: var(--muted); }
+  .legend li { display: flex; align-items: center; gap: 5px; }
+  .sw { display: inline-block; width: 14px; height: 10px; border-radius: 2px; }
+  .sw.block { background: var(--block); border: 1px solid var(--ink); }
+  .sw.shim { background: var(--shim); height: 4px; }
+  .sw.mark { background: var(--accent); width: 3px; height: 12px; }
+  .sw.pivot { background: var(--accent); width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--ink); }
+  .sw.screw { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--ink); background: var(--field); }
+  .factoid { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 14px; }
+  .fact { margin: 10px 0 0; font-size: 16px; font-weight: 600; text-align: center; }
+  .fact:empty { display: none; }
+  .fact b { color: var(--accent); }
   .btn-clear { font: inherit; font-weight: 600; color: var(--accent); background: none; border: 0; padding: 6px 0; cursor: pointer; }
 </style>
 </head>
@@ -141,8 +153,8 @@
     <div class="field">
       <label>Units</label>
       <div class="seg" data-key="units">
-        <button type="button" data-val="in">Inches</button>
-        <button type="button" data-val="mm">Millimeters</button>
+        <button type="button" data-val="in">Imperial</button>
+        <button type="button" data-val="mm">Metric</button>
       </div>
     </div>
     <div class="field">
@@ -165,12 +177,12 @@
       <div class="field">
         <label for="w">Sled width</label>
         <span class="hint">Left edge to right edge</span>
-        <div class="input-wrap"><input id="w" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 24"><span class="unit u">in</span></div>
+        <div class="input-wrap"><input id="w" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 24"><span class="unit ul">in</span></div>
       </div>
       <div class="field">
         <label for="p">Pivot screw inset</label>
         <span class="hint">Screw to nearest edge</span>
-        <div class="input-wrap"><input id="p" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 1"><span class="unit u">in</span></div>
+        <div class="input-wrap"><input id="p" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 1"><span class="unit ul">in</span></div>
       </div>
     </div>
   </section>
@@ -229,7 +241,7 @@
     <div class="field">
       <label for="l">Strip length</label>
       <span class="hint">Distance between the A and B measuring spots.</span>
-      <div class="input-wrap"><input id="l" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 12"><span class="unit u">in</span></div>
+      <div class="input-wrap"><input id="l" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 12"><span class="unit ul">in</span></div>
     </div>
     <button type="button" class="btn-clear" id="clear">Clear A and B for the next round</button>
   </section>
@@ -254,10 +266,21 @@
     <div class="nofold" id="nofold"><b>Do not fold.</b> Cut or tear separate flat pieces and stack them. Folds spring open and don't give an even thickness.</div>
   </section>
 
-  <section class="card result" id="result" aria-live="polite">
-    <div class="placeholder">Fill in the sled size and all measurements to see the adjustment.</div>
+  <section class="card result">
+    <div id="result" aria-live="polite">
+      <div class="placeholder">Fill in the sled size and all measurements to see the adjustment.</div>
+    </div>
+    <div class="factoid">
+      <div class="field">
+        <label for="bl">Board length (optional)</label>
+        <span class="hint">See how far off a cut this long would be before you fix the fence.</span>
+        <div class="input-wrap"><input id="bl" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 72"><span class="unit ul">in</span></div>
+      </div>
+      <p class="fact" id="fact" aria-live="polite"></p>
+    </div>
   </section>
 
+  <p class="note">Square targets: <b>Excellent</b> ≤ 0.001"/ft (0.025 mm per 30 cm), no visible gap in any joint. <b>Good</b> ≤ 0.003"/ft (0.075 mm), a well-tuned saw. Gaps start to show around 0.008"/ft.</p>
   <p class="note">Math: the strip's taper is 4× the fence error. The app tries every whole-number mark on the free half of the fence and picks the spot where a whole number of layers gives the closest move. Settings are remembered on this device.</p>
 </main>
 
@@ -272,7 +295,12 @@
     tape:   { name: "layer of painter's tape", plural: "layers of painter's tape", in: 0.0055, mm: 0.14 },
     card:   { name: "playing card", plural: "playing cards", in: 0.012, mm: 0.30 }
   };
-  var MIN_EDGE = { in: 1, mm: 25 }; // room left at the free end for the stop block
+  var MIN_EDGE = { in: 2, mm: 50 }; // room left at the free end for the stop block
+  // Metric: sled, strip and board lengths are typed in cm and handled internally in mm,
+  // so A, B, shims and moves stay in mm. Fence marks are whole inches or whole cm.
+  function lenFactor() { return state.units === "mm" ? 10 : 1; }
+  function markStep() { return state.units === "mm" ? 10 : 1; }
+  function lenText(x) { return state.units === "mm" ? String(+(x / 10).toFixed(1)) + " cm" : String(+x.toFixed(2)) + " in"; }
 
   var store = (function () {
     try { localStorage.setItem("_t", "1"); localStorage.removeItem("_t"); return localStorage; }
@@ -285,7 +313,7 @@
   function save() { store.setItem(KEY, JSON.stringify(state)); }
 
   var $ = function (id) { return document.getElementById(id); };
-  var ids = ["a", "b", "l", "w", "p"];
+  var ids = ["a", "b", "l", "w", "p", "bl"];
   ids.forEach(function (id) {
     var el = $(id);
     el.value = state[id] || "";
@@ -338,15 +366,39 @@
   // Find the whole-number mark D (from the pivot) and layer count n whose move n·t best matches
   // the needed correction D·tan(e). Searches the half of the fence farthest from the pivot.
   function plan(tanE, t, dMax) {
-    var dMin = Math.max(1, Math.ceil(dMax / 2));
+    var step = markStep();
+    var dMin = Math.max(step, Math.ceil(dMax / 2 / step) * step);
     var best = null;
-    for (var D = dMax; D >= dMin; D--) {
+    for (var D = dMax; D >= dMin; D -= step) {
       var need = D * tanE;
       var n = Math.max(1, Math.round(need / t));
       var resid = Math.abs(n * t - need) / D; // leftover slope after the fix
       if (!best || resid < best.resid - 1e-12) best = { D: D, n: n, resid: resid, need: need };
     }
     return best;
+  }
+
+  // Board length in friendly form: 72 in -> 6', 30 in -> 2' 6", 1830 mm -> 1830 mm.
+  function boardText(len, u) {
+    if (u === "mm") return String(+(len / 10).toFixed(1)) + " cm";
+    if (len < 12) return String(+len.toFixed(2)) + '"';
+    var ft = Math.floor(len / 12), inch = +(len - ft * 12).toFixed(2);
+    return ft + "'" + (inch ? " " + inch + '"' : "");
+  }
+  // Nearest 1/64" as a reduced fraction, e.g. 0.0454 -> "3/64"".
+  function frac64(x) {
+    var n = Math.round(x * 64);
+    if (n === 0) return 'under 1/128"';
+    var whole = Math.floor(n / 64), r = n % 64, d = 64;
+    while (r && r % 2 === 0) { r /= 2; d /= 2; }
+    return (whole ? whole + (r ? " " : "") : "") + (r ? r + "/" + d : "") + '"';
+  }
+  function setFact(tanE) {
+    var u = state.units, len = num(state.bl) * lenFactor(), el = $("fact");
+    if (tanE == null || isNaN(len) || len <= 0) { el.innerHTML = ""; return; }
+    var off = len * tanE;
+    el.innerHTML = "Cutting a " + boardText(len, u) + " board would result in a <b>" + fmt(off, u) +
+      (u === "mm" ? " mm" : '" (' + (Math.round(off * 64) ? 'about ' : '') + frac64(off) + ')') + "</b> difference before correction.";
   }
 
   function render() {
@@ -358,19 +410,23 @@
     });
     var u = state.units, mat = MATS[state.mat], feeler = state.mat === "feeler";
     document.querySelectorAll(".u").forEach(function (s) { s.textContent = u; });
-    document.querySelectorAll(".half").forEach(function (s) { s.textContent = u === "mm" ? "13 mm" : "½\""; });
-    document.querySelectorAll(".half-in").forEach(function (s) { s.textContent = u === "mm" ? "13 mm from end" : "½\" from end"; });
+    document.querySelectorAll(".ul").forEach(function (s) { s.textContent = u === "mm" ? "cm" : "in"; });
+    document.querySelectorAll(".half").forEach(function (s) { s.textContent = u === "mm" ? "1.3 cm" : "½\""; });
+    document.querySelectorAll(".half-in").forEach(function (s) { s.textContent = u === "mm" ? "1.3 cm from end" : "½\" from end"; });
     document.querySelectorAll("#a,#b").forEach(function (el) { el.placeholder = u === "mm" ? "0.000" : "0.0000"; });
-    $("w").placeholder = u === "mm" ? "e.g. 610" : "e.g. 24";
-    $("p").placeholder = u === "mm" ? "e.g. 25" : "e.g. 1";
-    $("l").placeholder = u === "mm" ? "e.g. 300" : "e.g. 12";
+    $("w").placeholder = u === "mm" ? "e.g. 61" : "e.g. 24";
+    $("p").placeholder = u === "mm" ? "e.g. 2.5" : "e.g. 1";
+    $("l").placeholder = u === "mm" ? "e.g. 30" : "e.g. 12";
+    $("bl").placeholder = u === "mm" ? "e.g. 183" : "e.g. 72";
+    setFact(null);
     $("tlabel").textContent = feeler ? "Smallest gauge step" : "Thickness per layer";
     $("thint").textContent = feeler ? mat.hint[u]
       : "Typical value, but brands vary. For best accuracy, measure a stack of 10 with calipers and divide by 10.";
     $("nofold").style.display = feeler ? "none" : "";
     if ($("t").value === "") syncThickness();
 
-    var A = num(state.a), B = num(state.b), L = num(state.l), W = num(state.w), P = num(state.p), T = num(thicknessRaw());
+    var A = num(state.a), B = num(state.b), T = num(thicknessRaw());
+    var L = num(state.l) * lenFactor(), W = num(state.w) * lenFactor(), P = num(state.p) * lenFactor();
     ids.forEach(function (id) {
       var v = num(state[id]), raw = (state[id] || "").trim();
       var bad = raw !== "" && (isNaN(v) || v < 0 || ((id === "l" || id === "w") && v === 0));
@@ -379,12 +435,12 @@
     $("t").classList.toggle("bad", isNaN(T) || T <= 0);
 
     var out = $("result");
-    var dMax = Math.floor(W - P - MIN_EDGE[u]);
+    var dMax = Math.floor((W - P - MIN_EDGE[u]) / markStep()) * markStep();
     if ([A, B, L, W, P, T].some(isNaN) || L <= 0 || W <= 0 || P < 0 || T <= 0 || A < 0 || B < 0) {
       out.innerHTML = '<div class="placeholder">Fill in the sled size and all measurements to see the adjustment.</div>';
       return;
     }
-    if (dMax < 2) {
+    if (dMax < 2 * markStep()) {
       out.innerHTML = '<div class="placeholder">Check the sled width and pivot inset: there\'s no room on the fence for a mark.</div>';
       return;
     }
@@ -394,19 +450,32 @@
     var tanE = Math.abs(Math.tan(e));
     var deg = Math.abs(e) * 180 / Math.PI;
     var perRef = u === "mm" ? 300 : 12;
-    var threshold = u === "mm" ? 0.025 : 0.001;
+    // Squareness tiers, per foot (inches) or per 300 mm:
+    //   Excellent <= 0.001"/ft (0.025 mm) - no visible gap in any joint
+    //   Good      <= 0.003"/ft (0.075 mm) - a well-tuned saw; more tuning optional
+    //   Adjust    above that - heading toward visible gaps (~0.008"/ft)
+    var CUT = u === "mm" ? { ex: 0.025, good: 0.075 } : { ex: 0.001, good: 0.003 };
+    var perUnit = u === "mm" ? " mm per 30 cm" : '"/ft';
+    function slopeText(slope) { return fmt(slope * perRef, u) + perUnit; }
+    function tier(slope) {
+      var v = slope * perRef + 1e-12;
+      return v <= CUT.ex ? "Excellent" : v <= CUT.good ? "Good" : "Adjust";
+    }
+    var nowTier = tier(tanE);
     var fullMove = dMax * tanE;              // error over the usable fence length
+    setFact(tanE);
     var stats =
       '<div class="stats">' +
         '<div class="stat"><span>Fence error</span><b>' + deg.toFixed(4) + '°</b></div>' +
-        '<div class="stat"><span>Error per ' + (u === "mm" ? "300 mm" : "foot") + '</span><b>' + fmt(perRef * tanE, u) + ' ' + u + '</b></div>' +
+        '<div class="stat"><span>Error per ' + (u === "mm" ? "30 cm" : "foot") + '</span><b>' + fmt(perRef * tanE, u) + ' ' + u + '</b></div>' +
         '<div class="stat"><span>A − B (4× error)</span><b>' + (diff >= 0 ? "+" : "−") + fmt(Math.abs(diff), u) + '</b></div>' +
-        '<div class="stat"><span>Error across ' + dMax + ' ' + u + ' of fence</span><b>' + fmt(fullMove, u) + ' ' + u + '</b></div>' +
+        '<div class="stat"><span>Error across ' + lenText(dMax) + ' of fence</span><b>' + fmt(fullMove, u) + ' ' + u + '</b></div>' +
       '</div>';
 
-    if (fullMove < threshold) {
-      out.innerHTML = '<div class="head"><h2>Result</h2><div class="big">Square</div>' +
-        '<div class="status good">Off by ' + fmt(fullMove, u) + ' ' + u + ' over ' + dMax + ' ' + u + '. No adjustment needed.</div></div>' +
+    if (nowTier === "Excellent") {
+      out.innerHTML = '<div class="head"><h2>Result</h2><div class="big">Excellent</div>' +
+        '<p class="where">Square enough for fine joinery</p>' +
+        '<div class="status good">' + slopeText(tanE) + '. No adjustment needed.</div></div>' +
         diagram(null) + stats;
       return;
     }
@@ -419,18 +488,25 @@
     var freeName = freeSide === "L" ? "left" : "right";
     var dirText = away ? "away from you" : "toward you";
     var pivotEdge = state.pivot === "L" ? "left" : "right"; // shim edge that faces the pivot
-    var faceText = away ? "far side of the fence (away from you)" : "near side of the fence (your side)";
+    // The block goes on the side the fence moves AWAY from; the shim then pushes the fence off the block.
+    var blockFace = away ? "near side of the fence (your side)" : "far side of the fence (away from you)";
 
     var pl = plan(tanE, T, dMax);
     var move = pl.n * T;
-    var leftover = pl.resid * dMax;
-    var tooThick = pl.resid >= tanE * 0.999;
+    var tooThick = pl.resid >= tanE * 0.999;   // even one layer would not improve things
+    var nowBadge = nowTier === "Good"
+      ? '<div class="status good">Now: Good (' + slopeText(tanE) + '). More tuning is optional.</div>'
+      : '<div class="status adj">Now: needs adjusting (' + slopeText(tanE) + ')</div>';
 
     if (tooThick) {
       out.innerHTML = '<div class="head"><h2>Result</h2>' +
-        '<p class="dir">Needed move is only <strong>' + fmt(fullMove, u) + ' ' + u + '</strong> at the end of the fence</p>' +
-        '<div class="status adj">Too small for ' + mat.plural + '. Choose a thinner material.</div></div>' +
-        diagram(null) + stats;
+        (nowTier === "Good"
+          ? '<div class="big">Good</div><p class="where">Fine for general furniture and casework</p>' + nowBadge +
+            '<p class="dir">' + mat.plural.charAt(0).toUpperCase() + mat.plural.slice(1) + ' are too thick to improve this. ' +
+            (feeler ? 'You can stop here.' : 'Use feeler gauges to reach Excellent, or stop here.') + '</p>'
+          : '<p class="dir">Needed move is only <strong>' + fmt(fullMove, u) + ' ' + u + '</strong> at the end of the fence</p>' + nowBadge +
+            '<p class="dir">Too small for ' + mat.plural + '. Choose a thinner material.</p>') +
+        '</div>' + diagram(null) + stats;
       return;
     }
 
@@ -438,25 +514,27 @@
       ? 'Combine gauges to total <b>' + fmtT(move, u) + ' ' + u + '</b>.'
       : 'Stack <b>' + pl.n + ' ' + (pl.n === 1 ? mat.name : mat.plural) + '</b> flat (' + fmtT(move, u) + ' ' + u + ' total). <b>Don\'t fold.</b>';
 
-    var good = leftover < threshold;
+    var afterTier = tier(pl.resid);
+    var afterMsg = afterTier === "Excellent"
+      ? '<div class="status good">After this fix: Excellent (' + slopeText(pl.resid) + ')</div>'
+      : afterTier === "Good"
+        ? '<div class="status good">After this fix: Good (' + slopeText(pl.resid) + ').' + (feeler ? '' : ' Use feeler gauges for Excellent.') + '</div>'
+        : '<div class="status adj">After this fix: still needs work (' + slopeText(pl.resid) + '). Try a thinner material.</div>';
     out.innerHTML =
       '<div class="head"><h2>Result</h2>' +
       '<div class="big">' + (feeler ? fmtT(move, u) + ' <small>' + u + '</small>' : pl.n + ' <small>' + (pl.n === 1 ? "layer" : "layers") + '</small>') + '</div>' +
-      '<p class="dir">at <strong>' + pl.D + ' ' + u + '</strong> from the pivot screw</p>' +
-      '<p class="where">Move the ' + freeName + ' (free) end of the fence ' + dirText + '</p></div>' +
+      '<p class="dir">at <strong>' + lenText(pl.D) + '</strong> from the pivot screw</p>' +
+      '<p class="where">Move the ' + freeName + ' (free) end of the fence ' + dirText + '</p>' + nowBadge + '</div>' +
       diagram({ away: away, D: pl.D, W: W, P: P }) +
       '<ol class="steps">' +
-        '<li>Make a small mark on the fence exactly <b>' + pl.D + ' ' + u + '</b> from the center of the pivot screw, toward the ' + freeName + ' end.</li>' +
-        '<li>' + amount + '</li>' +
-        '<li>Hold the shim flat against the <b>' + faceText + '</b> with its <b>' + pivotEdge + ' edge on the mark</b>.</li>' +
-        '<li>Push a pointed scrap block against the shim, tip on the mark, and clamp the block to the sled base.</li>' +
-        '<li>Remove the shim. Take out every fence screw except the pivot, swing the ' + freeName + ' end ' + dirText + ' until it touches the block, then drive a screw in a new hole.</li>' +
-        '<li>Run the 5 cuts again to check.</li>' +
+        '<li>Make a small mark on the fence exactly <b>' + lenText(pl.D) + '</b> from the center of the pivot screw, toward the ' + freeName + ' end.</li>' +
+        '<li>With the fence still screwed down, hold a pointed scrap block <b>tight against the ' + blockFace + '</b>, tip on the mark, and <b>clamp the block</b> to the sled base.</li>' +
+        '<li>Loosen or remove the ' + freeName + '-end screw(s). <b>Leave the pivot screw in.</b></li>' +
+        '<li>' + amount + ' Slide it between the block and the fence with its <b>' + pivotEdge + ' edge on the mark</b>. This pushes the ' + freeName + ' end ' + dirText + '.</li>' +
+        '<li>Hold the fence snug against the shim (a second clamp helps) and drive a screw in a <b>new hole</b>. The old hole would pull the fence back.</li>' +
+        '<li>Remove the shim and block, then run the 5 cuts again to check.</li>' +
       '</ol>' +
-      '<div class="head"><div class="status ' + (good ? "good" : "adj") + '">' +
-        (good ? 'After this fix: about ' + fmt(leftover, u) + ' ' + u + ' over the fence' :
-                'This gets within ' + fmt(leftover, u) + ' ' + u + '. Try a thinner material to get closer.') +
-      '</div></div>' + stats;
+      '<div class="head">' + afterMsg + '</div>' + stats;
   }
 
   // Top-down sketch: operator at the bottom, blade runs front-to-back.
@@ -473,31 +551,42 @@
       var markX = state.pivot === "L" ? pivotX + c.D * sc : pivotX - c.D * sc;
     }
     var pieceX = state.side === "L" ? 70 : 178;
+    var block = css.getPropertyValue("--block").trim();
     var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Top view of sled">';
     s += '<rect x="' + x0 + '" y="16" width="' + (x1 - x0) + '" height="140" rx="6" fill="' + field + '" stroke="' + line + '"/>';
     s += '<line x1="' + cx + '" y1="10" x2="' + cx + '" y2="150" stroke="' + muted + '" stroke-width="2" stroke-dasharray="5 4"/>';
     s += '<text x="' + (cx + 5) + '" y="28" font-size="10" fill="' + muted + '">blade</text>';
-    s += '<rect x="' + pieceX + '" y="' + (fy - 70) + '" width="72" height="52" rx="2" fill="none" stroke="' + muted + '" stroke-dasharray="3 3"/>';
-    s += '<text x="' + (pieceX + 36) + '" y="' + (fy - 40) + '" font-size="10" text-anchor="middle" fill="' + muted + '">test piece</text>';
+    s += '<rect x="' + pieceX + '" y="' + (fy - 88) + '" width="72" height="40" rx="2" fill="none" stroke="' + muted + '" stroke-dasharray="3 3"/>';
+    s += '<text x="' + (pieceX + 36) + '" y="' + (fy - 64) + '" font-size="10" text-anchor="middle" fill="' + muted + '">test piece</text>';
     s += '<line x1="' + (x0 + 8) + '" y1="' + fy + '" x2="' + (x1 - 8) + '" y2="' + fy + '" stroke="' + ink + '" stroke-width="7" stroke-linecap="round"/>';
     if (c) {
-      // mark, shim (extends away from the pivot) and pointed block on the side the fence moves toward
+      // free-end screw to loosen (assumed set in the same distance from its edge as the pivot)
+      var screwX = state.pivot === "L" ? x1 - (pivotX - x0) : x0 + (x1 - pivotX);
+      s += '<circle cx="' + screwX + '" cy="' + fy + '" r="5" fill="' + field + '" stroke="' + ink + '" stroke-width="1.5"/>';
+      // block clamped on the side the fence moves away from; shim between block and fence
       var dirAway = state.pivot === "L" ? 1 : -1;
-      var shimW = 14, shimT = 4, sgn = c.away ? -1 : 1;
-      var faceY = fy + sgn * 3.5;
-      var shimY = c.away ? faceY - shimT : faceY;
+      var sgn = c.away ? 1 : -1;            // +1 = block below the fence (your side)
+      var face = fy + sgn * 3.5, shimT = 4, shimW = 14;
       var sx = dirAway > 0 ? markX : markX - shimW;
-      s += '<rect x="' + sx + '" y="' + shimY + '" width="' + shimW + '" height="' + shimT + '" fill="' + shim + '"/>';
-      var by = faceY + sgn * shimT;
-      s += '<path d="M' + markX + ' ' + by + ' L' + (markX - 9) + ' ' + (by + sgn * 16) + ' L' + (markX + 9) + ' ' + (by + sgn * 16) + ' Z" fill="' + muted + '"/>';
-      s += '<line x1="' + markX + '" y1="' + (fy - 6) + '" x2="' + markX + '" y2="' + (fy + 6) + '" stroke="' + acc + '" stroke-width="2"/>';
-      s += '<text x="' + markX + '" y="' + (c.away ? fy + 20 : fy - 12) + '" font-size="10" font-weight="600" text-anchor="middle" fill="' + acc + '">mark ' + c.D + ' ' + state.units + '</text>';
+      s += '<rect x="' + sx + '" y="' + (sgn > 0 ? face : face - shimT) + '" width="' + shimW + '" height="' + shimT + '" fill="' + shim + '"/>';
+      var tip = face + sgn * shimT, bw = 10, bd = 20;
+      s += '<path d="M' + markX + ' ' + tip + ' L' + (markX + bw) + ' ' + (tip + sgn * 8) + ' L' + (markX + bw) + ' ' + (tip + sgn * bd) +
+           ' L' + (markX - bw) + ' ' + (tip + sgn * bd) + ' L' + (markX - bw) + ' ' + (tip + sgn * 8) + ' Z" fill="' + block + '" stroke="' + ink + '" stroke-width="1.2"/>';
+      // mark tick, label on the side opposite the block
+      s += '<line x1="' + markX + '" y1="' + (fy - 6) + '" x2="' + markX + '" y2="' + (fy + 6) + '" stroke="' + acc + '" stroke-width="2.5"/>';
+      var mAnchor = markX < 60 ? "start" : markX > 260 ? "end" : "middle";
+      var mx = mAnchor === "start" ? markX - 4 : mAnchor === "end" ? markX + 4 : markX;
+      s += '<text x="' + mx + '" y="' + (sgn > 0 ? fy - 12 : fy + 20) + '" font-size="10" font-weight="600" text-anchor="' + mAnchor + '" fill="' + acc + '">mark ' + lenText(c.D) + '</text>';
     }
     s += '<circle cx="' + pivotX + '" cy="' + fy + '" r="6" fill="' + acc + '" stroke="' + ink + '" stroke-width="1.5"/>';
     var pAnchor = pivotX < 50 ? "start" : pivotX > 270 ? "end" : "middle";
-    s += '<text x="' + pivotX + '" y="' + (fy + (c && !c.away ? -12 : 20)) + '" font-size="10" text-anchor="' + pAnchor + '" fill="' + ink + '">pivot</text>';
+    var px = pAnchor === "start" ? pivotX - 6 : pAnchor === "end" ? pivotX + 6 : pivotX;
+    var pLabelY = c ? (c.away ? fy - 12 : fy + 20) : fy + 20;
+    s += '<text x="' + px + '" y="' + pLabelY + '" font-size="10" text-anchor="' + pAnchor + '" fill="' + ink + '">pivot</text>';
     s += '<text x="' + cx + '" y="188" font-size="11" text-anchor="middle" fill="' + muted + '">▲ you stand here</text>';
     s += '</svg>';
+    if (c) s += '<ul class="legend"><li><span class="sw block"></span>clamped block</li><li><span class="sw shim"></span>shim</li>' +
+      '<li><span class="sw mark"></span>mark</li><li><span class="sw pivot"></span>pivot screw</li><li><span class="sw screw"></span>screw to loosen</li></ul>';
     return s;
   }
 
