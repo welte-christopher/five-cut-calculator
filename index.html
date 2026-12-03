@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="5-Cut">
+<meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1a18" media="(prefers-color-scheme: dark)">
+<title>5-Cut Sled Calculator</title>
+<style>
+  :root {
+    --bg: #f4f1ea; --card: #ffffff; --ink: #1d1c1a; --muted: #6b675f;
+    --line: #e2ddd2; --accent: #b4561f; --accent-ink: #ffffff;
+    --good: #2f7a3e; --warn: #b4561f; --field: #faf8f4;
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1b1a18; --card: #262522; --ink: #f1eee8; --muted: #a39e94;
+      --line: #3a3834; --accent: #e07a3c; --accent-ink: #1b1a18;
+      --good: #6cc47e; --warn: #e07a3c; --field: #1f1e1b;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+             max(32px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  }
+  main { max-width: 520px; margin: 0 auto; }
+  h1 { font-size: 24px; margin: 4px 0 2px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin: 0 0 16px; font-size: 14px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 16px; margin-bottom: 14px;
+  }
+  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 12px; font-weight: 600; }
+  details summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::after { content: "Show"; font-weight: 500; color: var(--accent); font-size: 14px; }
+  details[open] summary::after { content: "Hide"; }
+  ol { padding-left: 20px; margin: 12px 0 0; }
+  ol li { margin-bottom: 8px; }
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  label { display: block; font-weight: 600; margin-bottom: 2px; }
+  .hint { display: block; color: var(--muted); font-size: 13px; margin-bottom: 6px; font-weight: 400; }
+  .input-wrap { position: relative; }
+  input[type=text] {
+    width: 100%; font: inherit; font-size: 22px; font-variant-numeric: tabular-nums;
+    padding: 12px 52px 12px 14px; border-radius: 10px; border: 1.5px solid var(--line);
+    background: var(--field); color: var(--ink); -webkit-appearance: none; appearance: none;
+  }
+  input[type=text]:focus { outline: none; border-color: var(--accent); }
+  input.bad { border-color: #c0392b; }
+  .unit { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 16px; pointer-events: none; }
+  .seg { display: flex; background: var(--field); border: 1.5px solid var(--line); border-radius: 10px; padding: 3px; gap: 3px; }
+  .seg button {
+    flex: 1; font: inherit; font-weight: 600; border: 0; border-radius: 8px; padding: 10px 6px;
+    background: transparent; color: var(--muted); cursor: pointer;
+  }
+  .seg button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); }
+  .result { text-align: center; }
+  .result .big { font-size: 46px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; line-height: 1.1; margin: 6px 0 4px; }
+  .result .big small { font-size: 22px; font-weight: 600; color: var(--muted); }
+  .dir { font-size: 18px; font-weight: 600; margin: 10px 0 4px; }
+  .dir strong { color: var(--accent); }
+  .where { color: var(--muted); font-size: 14px; margin: 0; }
+  .status { display: inline-block; margin-top: 12px; padding: 6px 12px; border-radius: 999px; font-size: 14px; font-weight: 600; }
+  .status.good { background: color-mix(in srgb, var(--good) 15%, transparent); color: var(--good); }
+  .status.adj { background: color-mix(in srgb, var(--warn) 15%, transparent); color: var(--warn); }
+  .placeholder { color: var(--muted); padding: 18px 0; }
+  svg { width: 100%; height: auto; display: block; margin-top: 12px; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; text-align: left; }
+  .stat { background: var(--field); border-radius: 10px; padding: 8px 10px; }
+  .stat span { display: block; font-size: 12px; color: var(--muted); }
+  .stat b { font-variant-numeric: tabular-nums; font-size: 15px; }
+  .note { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
+  .row { display: flex; gap: 10px; }
+  .row .field { flex: 1; }
+  .btn-clear { font: inherit; font-weight: 600; color: var(--accent); background: none; border: 0; padding: 6px 0; cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+  <h1>5-Cut Sled Calculator</h1>
+  <p class="sub">Square a crosscut sled fence to the blade.</p>
+
+  <details class="card" id="howto">
+    <summary>How to do the 5 cuts</summary>
+    <ol>
+      <li>Use a scrap roughly square (plywood works well). Number its edges 1–4.</li>
+      <li>Hold edge 1 against the fence and trim edge 2. Rotate so the fresh edge is against the fence and trim the next edge. Repeat until edges 2, 3, 4 and edge 1 have been cut (4 cuts).</li>
+      <li><b>Always cut on the same side of the blade</b>, and set that side below. Left vs. right gives opposite results.</li>
+      <li>Cut 5: with the last fresh edge on the fence, slice off a strip about 1" wide.</li>
+      <li>Mark the strip: <b>A</b> = end <b>farthest from the fence</b>, <b>B</b> = end <b>at the fence</b>. Measure each width with calipers, about ½" in from the ends.</li>
+      <li>Measure the <b>strip length</b>: the distance between your A and B measuring spots.</li>
+      <li>Enter the numbers. Loosen every fence screw except the pivot, move the free end by the amount shown (a feeler gauge and a clamped block work well), re-screw, and repeat until the result is under 0.001".</li>
+    </ol>
+  </details>
+
+  <section class="card">
+    <h2>Setup</h2>
+    <div class="field">
+      <label>Pivot screw side</label>
+      <span class="hint">Which side of the blade the screw you leave in is on (standing at the saw).</span>
+      <div class="seg" data-key="pivot">
+        <button type="button" data-val="L">Left</button>
+        <button type="button" data-val="R">Right</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>Side of blade the test piece was cut on</label>
+      <span class="hint">Where the scrap sat on the sled during the cuts.</span>
+      <div class="seg" data-key="side">
+        <button type="button" data-val="L">Left</button>
+        <button type="button" data-val="R">Right</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>Units</label>
+      <div class="seg" data-key="units">
+        <button type="button" data-val="in">Inches</button>
+        <button type="button" data-val="mm">Millimeters</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Measurements</h2>
+    <div class="row">
+      <div class="field">
+        <label for="a">Width A</label>
+        <span class="hint">Far from fence</span>
+        <div class="input-wrap"><input id="a" type="text" inputmode="decimal" autocomplete="off" placeholder="0.0000"><span class="unit u">in</span></div>
+      </div>
+      <div class="field">
+        <label for="b">Width B</label>
+        <span class="hint">At the fence</span>
+        <div class="input-wrap"><input id="b" type="text" inputmode="decimal" autocomplete="off" placeholder="0.0000"><span class="unit u">in</span></div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="l">Strip length</label>
+      <span class="hint">Distance between the A and B measuring spots.</span>
+      <div class="input-wrap"><input id="l" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 12"><span class="unit u">in</span></div>
+    </div>
+    <div class="field">
+      <label for="d">Pivot screw to correction point</label>
+      <span class="hint">Where along the fence you'll measure the move. Farther from the pivot is more accurate.</span>
+      <div class="input-wrap"><input id="d" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 22"><span class="unit u">in</span></div>
+    </div>
+    <button type="button" class="btn-clear" id="clear">Clear A and B for the next round</button>
+  </section>
+
+  <section class="card result" id="result" aria-live="polite">
+    <div class="placeholder">Enter all four measurements to see the adjustment.</div>
+  </section>
+
+  <p class="note">Math: the strip's taper is 4× the fence error, so the move at distance D from the pivot is D × tan(atan((A − B) ÷ L) ÷ 4). Settings, strip length and pivot distance are remembered on this device.</p>
+</main>
+
+<script>
+(function () {
+  var store = (function () {
+    try { localStorage.setItem("_t", "1"); localStorage.removeItem("_t"); return localStorage; }
+    catch (e) { var m = {}; return { getItem: function (k) { return k in m ? m[k] : null; }, setItem: function (k, v) { m[k] = String(v); } }; }
+  })();
+  var KEY = "fivecut.v1";
+  var state = { pivot: "R", side: "L", units: "in", a: "", b: "", l: "", d: "" };
+  try { var saved = JSON.parse(store.getItem(KEY) || "{}"); for (var k in saved) state[k] = saved[k]; } catch (e) {}
+
+  function save() { store.setItem(KEY, JSON.stringify(state)); }
+
+  var ids = ["a", "b", "l", "d"];
+  ids.forEach(function (id) {
+    var el = document.getElementById(id);
+    el.value = state[id] || "";
+    el.addEventListener("input", function () { state[id] = el.value; save(); render(); });
+  });
+
+  document.querySelectorAll(".seg").forEach(function (seg) {
+    var key = seg.getAttribute("data-key");
+    seg.querySelectorAll("button").forEach(function (btn) {
+      btn.addEventListener("click", function () { state[key] = btn.getAttribute("data-val"); save(); render(); });
+    });
+  });
+
+  document.getElementById("clear").addEventListener("click", function () {
+    state.a = ""; state.b = ""; save();
+    document.getElementById("a").value = ""; document.getElementById("b").value = "";
+    render(); document.getElementById("a").focus();
+  });
+
+  function num(s) {
+    if (s == null) return NaN;
+    s = String(s).trim().replace(",", ".");
+    if (s === "" || !/^[-+]?(\d+\.?\d*|\.\d+)$/.test(s)) return NaN;
+    return parseFloat(s);
+  }
+
+  function fmt(x, units) { return x.toFixed(units === "mm" ? 3 : 4); }
+
+  function render() {
+    document.querySelectorAll(".seg").forEach(function (seg) {
+      var key = seg.getAttribute("data-key");
+      seg.querySelectorAll("button").forEach(function (btn) {
+        btn.setAttribute("aria-pressed", btn.getAttribute("data-val") === state[key] ? "true" : "false");
+      });
+    });
+    var u = state.units;
+    document.querySelectorAll(".u").forEach(function (s) { s.textContent = u; });
+    document.querySelectorAll("#a,#b").forEach(function (el) { el.placeholder = u === "mm" ? "0.000" : "0.0000"; });
+
+    var A = num(state.a), B = num(state.b), L = num(state.l), D = num(state.d);
+    ids.forEach(function (id) {
+      var v = num(state[id]); var raw = (state[id] || "").trim();
+      var bad = raw !== "" && (isNaN(v) || v < 0 || ((id === "l" || id === "d") && v === 0));
+      document.getElementById(id).classList.toggle("bad", bad);
+    });
+
+    var out = document.getElementById("result");
+    if ([A, B, L, D].some(isNaN) || L <= 0 || D <= 0 || A < 0 || B < 0) {
+      out.innerHTML = '<div class="placeholder">Enter all four measurements to see the adjustment.</div>';
+      return;
+    }
+
+    var diff = A - B;                       // taper of the strip over length L
+    var err4 = Math.atan(diff / L);         // accumulated error (4 cuts)
+    var e = err4 / 4;                       // fence error, radians
+    var move = Math.abs(D * Math.tan(e));   // correction at distance D
+    var deg = Math.abs(e) * 180 / Math.PI;
+    var perRef = u === "mm" ? 300 : 12;     // error per foot / per 300 mm
+    var perRefErr = Math.abs(perRef * Math.tan(e));
+    var threshold = u === "mm" ? 0.0254 : 0.001;
+    var tiny = u === "mm" ? 0.0005 : 0.00005;
+
+    if (Math.abs(diff) < 1e-12 || move < tiny) {
+      out.innerHTML =
+        '<h2>Result</h2><div class="big">' + fmt(0, u) + ' <small>' + u + '</small></div>' +
+        '<div class="status good">Square. No adjustment needed.</div>' + diagram(null);
+      return;
+    }
+
+    // Geometry (fence on the operator side of the cut, A = end away from fence):
+    // A < B means the angle on the workpiece side is over 90°, so the fence end on the
+    // workpiece side sits too close to you and must move away from you (and vice versa).
+    var freeSide = state.pivot === "L" ? "R" : "L";
+    var away = (diff < 0) === (freeSide === state.side);
+    var sideName = freeSide === "L" ? "left" : "right";
+    var dirText = away ? "away from you" : "toward you";
+
+    var good = move < threshold;
+    out.innerHTML =
+      '<h2>Result</h2>' +
+      '<div class="big">' + fmt(move, u) + ' <small>' + u + '</small></div>' +
+      '<p class="dir">Move the <strong>' + sideName + '</strong> (free) end of the fence <strong>' + dirText + '</strong></p>' +
+      '<p class="where">measured ' + trimNum(D) + ' ' + u + ' from the pivot screw</p>' +
+      '<div class="status ' + (good ? "good" : "adj") + '">' +
+        (good ? "Under 0.001\" — square enough for practical work" : "Adjust, then run the 5 cuts again") + '</div>' +
+      diagram({ freeSide: freeSide, away: away }) +
+      '<div class="stats">' +
+        '<div class="stat"><span>Fence error</span><b>' + deg.toFixed(4) + '°</b></div>' +
+        '<div class="stat"><span>Error per ' + (u === "mm" ? "300 mm" : "foot") + '</span><b>' + fmt(perRefErr, u) + ' ' + u + '</b></div>' +
+        '<div class="stat"><span>A − B (4× error)</span><b>' + (diff >= 0 ? "+" : "−") + fmt(Math.abs(diff), u) + '</b></div>' +
+        '<div class="stat"><span>Error over strip (÷4)</span><b>' + fmt(Math.abs(diff) / 4, u) + ' ' + u + '</b></div>' +
+      '</div>';
+  }
+
+  function trimNum(x) { return String(+x.toFixed(4)); }
+
+  // Top-down sketch: operator at the bottom, blade runs front-to-back.
+  function diagram(c) {
+    var css = getComputedStyle(document.documentElement);
+    var ink = css.getPropertyValue("--ink").trim(), muted = css.getPropertyValue("--muted").trim(),
+        line = css.getPropertyValue("--line").trim(), acc = css.getPropertyValue("--accent").trim(),
+        field = css.getPropertyValue("--field").trim();
+    var W = 320, H = 190, cx = 160, fy = 132;
+    var pivotX = state.pivot === "L" ? 40 : 280, freeX = state.pivot === "L" ? 280 : 40;
+    var pieceX = state.side === "L" ? 70 : 178;
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Top view of sled">';
+    s += '<rect x="20" y="16" width="280" height="140" rx="6" fill="' + field + '" stroke="' + line + '"/>';
+    s += '<line x1="' + cx + '" y1="10" x2="' + cx + '" y2="150" stroke="' + muted + '" stroke-width="2" stroke-dasharray="5 4"/>';
+    s += '<text x="' + (cx + 5) + '" y="28" font-size="10" fill="' + muted + '">blade</text>';
+    s += '<rect x="' + pieceX + '" y="' + (fy - 62) + '" width="72" height="58" rx="2" fill="none" stroke="' + muted + '" stroke-dasharray="3 3"/>';
+    s += '<text x="' + (pieceX + 36) + '" y="' + (fy - 30) + '" font-size="10" text-anchor="middle" fill="' + muted + '">test piece</text>';
+    var tilt = 0;
+    if (c) tilt = c.away ? -8 : 8; // exaggerated target position for the free end
+    s += '<line x1="30" y1="' + fy + '" x2="290" y2="' + fy + '" stroke="' + ink + '" stroke-width="7" stroke-linecap="round"/>';
+    s += '<text x="' + (state.pivot === "L" ? 290 : 30) + '" y="' + (fy + 20) + '" font-size="10" text-anchor="' + (state.pivot === "L" ? "end" : "start") + '" fill="' + muted + '">fence</text>';
+    s += '<circle cx="' + pivotX + '" cy="' + fy + '" r="6" fill="' + acc + '" stroke="' + ink + '" stroke-width="1.5"/>';
+    s += '<text x="' + pivotX + '" y="' + (fy + 20) + '" font-size="10" text-anchor="middle" fill="' + ink + '">pivot</text>';
+    if (c) {
+      var y2 = fy + (c.away ? -30 : 30);
+      s += '<line x1="' + freeX + '" y1="' + (fy + (c.away ? -6 : 6)) + '" x2="' + freeX + '" y2="' + y2 + '" stroke="' + acc + '" stroke-width="3"/>';
+      s += c.away
+        ? '<path d="M' + (freeX - 7) + ' ' + (y2 + 8) + ' L' + freeX + ' ' + y2 + ' L' + (freeX + 7) + ' ' + (y2 + 8) + '" fill="none" stroke="' + acc + '" stroke-width="3" stroke-linejoin="round"/>'
+        : '<path d="M' + (freeX - 7) + ' ' + (y2 - 8) + ' L' + freeX + ' ' + y2 + ' L' + (freeX + 7) + ' ' + (y2 - 8) + '" fill="none" stroke="' + acc + '" stroke-width="3" stroke-linejoin="round"/>';
+    }
+    s += '<text x="' + cx + '" y="182" font-size="11" text-anchor="middle" fill="' + muted + '">▲ you stand here</text>';
+    s += '</svg>';
+    return s;
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
